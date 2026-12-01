@@ -1,0 +1,8 @@
+{
+  "name": "MobileNetV2 trained on PlantVillage (38 classes)",
+  "file": "krishimitra.onnx",
+  "source": "https://huggingface.co/Techyyashh/krishimitra-model",
+  "base": "https://huggingface.co/neghani/plantvillage-mobilenetv2",
+  "license": "Apache-2.0",
+  "note": "Trained on clean PlantVillage leaf images, so accuracy may be lower for photos taken in the field."
+}

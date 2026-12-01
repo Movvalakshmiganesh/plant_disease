@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PlantScan | Plant Disease Detection</title>
+<meta name="description" content="Upload a leaf photo and get an instant plant disease diagnosis with suggested next steps.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E%F0%9F%8C%BF%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="#top"><span aria-hidden="true">🌿</span> PlantScan</a>
+    <nav>
+      <a href="#diagnose">Diagnose</a>
+      <a href="#how">How it works</a>
+      <a href="#crops">Supported crops</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero" id="diagnose">
+    <div class="wrap">
+      <div class="hero-text">
+        <h1>Spot plant diseases from a single leaf photo</h1>
+        <p class="lead">Upload a picture of a leaf and get the likely disease, a confidence score and what to do next, in seconds.</p>
+      </div>
+
+      <div class="analyzer">
+        <div class="drop" id="drop">
+          <video id="cam" autoplay playsinline muted hidden></video>
+          <div class="cam-bar" id="cam-bar" hidden>
+            <button class="btn dl" id="snap-btn" type="button">Capture &amp; analyse</button>
+            <button class="btn ghost" id="live-btn" type="button">Live scan: off</button>
+          </div>
+          <img id="preview" alt="Selected leaf preview" hidden>
+          <div id="drop-text">
+            <div class="drop-ico" aria-hidden="true">📷</div>
+            <p><strong>Drop a leaf photo here</strong><br>or choose a file (JPG or PNG, up to 8 MB)</p>
+          </div>
+          <div class="drop-btns">
+            <label class="btn dl" for="file">Choose image</label>
+            <input id="file" type="file" accept="image/*" hidden>
+            <button class="btn ghost" id="cam-btn" type="button">Use camera</button>
+            <button class="btn ghost" id="analyze" type="button" disabled>Analyse leaf</button>
+          </div>
+          <p class="msg" id="msg" role="alert"></p>
+        </div>
+
+        <div class="result" id="result" hidden>
+          <p class="badge" id="r-badge"></p>
+          <h2 id="r-title"></h2>
+          <p class="conf"><span id="r-conf"></span> confidence</p>
+          <div class="bar"><i id="r-bar"></i></div>
+          <p id="r-warn" class="warn-box" hidden></p>
+          <p id="r-about"></p>
+          <h4>Suggested next steps</h4>
+          <ul class="ticks" id="r-actions"></ul>
+          <h4>Other possibilities</h4>
+          <ul class="alts" id="r-alts"></ul>
+        </div>
+      </div>
+      <div class="samples-wrap" id="samples-wrap" hidden>
+        <h3>No photo handy? Try a sample</h3>
+        <div class="samples" id="samples"></div>
+      </div>
+      <div class="samples-wrap" id="history-wrap" hidden>
+        <h3>Recent scans <button class="link" id="history-clear" type="button">Clear</button></h3>
+        <div class="history" id="history"></div>
+      </div>
+      <p class="note disclaimer">Decision support only. Confirm any diagnosis with a local agricultural expert before applying chemicals. Photos are used only to make the prediction and are not stored.</p>
+    </div>
+  </section>
+
+  <section class="sec" id="how">
+    <div class="wrap">
+      <h2>How it works</h2>
+      <div class="grid3">
+        <article class="card"><span class="num">1</span><h3>Take a photo</h3><p>Photograph one leaf close up, in daylight, with the affected area in focus.</p></article>
+        <article class="card"><span class="num">2</span><h3>Upload it</h3><p>Drop the image into the box above. It is analysed on the server and not kept.</p></article>
+        <article class="card"><span class="num">3</span><h3>Get the result</h3><p>See the most likely crop and disease, how sure the model is, and suggested next steps.</p></article>
+      </div>
+      <h3 class="tips-h">Tips for a better result</h3>
+      <ul class="ticks tips">
+        <li>Fill the frame with a single leaf.</li>
+        <li>Use natural light and avoid heavy shadows.</li>
+        <li>Keep the image sharp and not blurry.</li>
+        <li>Plain backgrounds work best.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="sec alt" id="crops">
+    <div class="wrap">
+      <h2>Supported crops</h2>
+      <p class="sub">38 conditions across 14 crops, including healthy leaves.</p>
+      <ul class="chips light">
+        <li>Apple</li><li>Blueberry</li><li>Cherry</li><li>Corn (maize)</li><li>Grape</li><li>Orange</li><li>Peach</li>
+        <li>Bell pepper</li><li>Potato</li><li>Raspberry</li><li>Soybean</li><li>Squash</li><li>Strawberry</li><li>Tomato</li>
+      </ul>
+      <p class="note">The model was trained on clean leaf images, so accuracy may be lower for photos taken in the field.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <p>🌿 PlantScan: plant disease detection</p>
+    <p><a href="#top">Back to top ↑</a></p>
+  </div>
+</footer>
+
+<script src="analyze.js"></script>
+</body>
+</html>

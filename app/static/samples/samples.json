@@ -1,0 +1,34 @@
+[
+  {
+    "file": "apple-apple-scab.jpg",
+    "label": "Apple: Apple scab"
+  },
+  {
+    "file": "apple-healthy.jpg",
+    "label": "Apple: Healthy"
+  },
+  {
+    "file": "corn-common-rust.jpg",
+    "label": "Corn: Common rust"
+  },
+  {
+    "file": "grape-black-rot.jpg",
+    "label": "Grape: Black rot"
+  },
+  {
+    "file": "potato-late-blight.jpg",
+    "label": "Potato: Late blight"
+  },
+  {
+    "file": "tomato-early-blight.jpg",
+    "label": "Tomato: Early blight"
+  },
+  {
+    "file": "tomato-late-blight.jpg",
+    "label": "Tomato: Late blight"
+  },
+  {
+    "file": "tomato-healthy.jpg",
+    "label": "Tomato: Healthy"
+  }
+]
