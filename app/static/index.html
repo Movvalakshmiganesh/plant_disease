@@ -57,10 +57,20 @@
           <div class="bar"><i id="r-bar"></i></div>
           <p id="r-warn" class="warn-box" hidden></p>
           <p id="r-about"></p>
-          <h4>Suggested next steps</h4>
+          <div id="r-att-wrap" hidden>
+            <h4>Attention map</h4>
+            <img id="r-att" alt="Leaf with highlighted regions that influenced the prediction">
+            <p class="note">Red and yellow areas are the regions that most influenced this result.</p>
+          </div>
+          <h4>Recommended action</h4>
           <ul class="ticks" id="r-actions"></ul>
           <h4>Other possibilities</h4>
           <ul class="alts" id="r-alts"></ul>
+          <div class="feedback" id="r-feedback" hidden>
+            <button class="btn dl2" id="r-accept" type="button">Accept diagnosis</button>
+            <button class="btn out" id="r-expert" type="button">Ask for expert review</button>
+            <p class="note" id="r-fb-msg" role="status"></p>
+          </div>
         </div>
       </div>
       <div class="samples-wrap" id="samples-wrap" hidden>

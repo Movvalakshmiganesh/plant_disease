@@ -1,6 +1,6 @@
 (function () {
   var $ = function (id) { return document.getElementById(id); };
-  var chosen = null, stream = null, liveTimer = null, busy = false;
+  var lastResult = null, chosen = null, stream = null, liveTimer = null, busy = false;
   var drop = $("drop"), file = $("file"), btn = $("analyze"), msg = $("msg");
   var HKEY = "plantscan-history-v1";
 
@@ -41,8 +41,9 @@
   btn.addEventListener("click", function () { analyse(); });
 
   /* ---------- prediction ---------- */
-  function send(blob, name) {
+  function send(blob, name, explain) {
     var fd = new FormData();
+    if (explain) fd.append("explain", "1");
     fd.append("image", blob, name || "leaf.jpg");
     return fetch("/predict", { method: "POST", body: fd }).then(function (r) {
       return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || "Something went wrong."); return j; });
@@ -54,7 +55,7 @@
     $("result").classList.add("loading"); $("result").hidden = false;
     setMsg("");
     var f = chosen;
-    send(f, f.name).then(function (j) {
+    send(f, f.name, true).then(function (j) {
       render(j, false);
       thumb(URL.createObjectURL(f), function (t) { addHistory(j, t); });
     }).catch(function (e) {
@@ -90,8 +91,24 @@
     (p.healthy ? ["Keep monitoring the plant regularly.", "Water at the base and keep good airflow."] : p.actions).forEach(function (a) { ul.appendChild(li(a)); });
     var al = $("r-alts"); al.innerHTML = "";
     j.top3.slice(1).forEach(function (t) { al.appendChild(li(t.crop + ": " + t.disease, Math.round(t.probability * 100) + "%")); });
+    var att = $("r-att-wrap");
+    if (j.attention && !live) { $("r-att").src = j.attention; att.hidden = false; } else att.hidden = true;
+    $("r-feedback").hidden = live; $("r-fb-msg").textContent = "";
+    $("r-accept").disabled = false;
+    lastResult = j;
     if (!live) $("result").scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
+
+  /* ---------- accept / expert review ---------- */
+  $("r-accept").addEventListener("click", function () {
+    var h = readHistory();
+    if (h.length) { h[0].accepted = true; writeHistory(h); renderHistory(); }
+    $("r-accept").disabled = true;
+    $("r-fb-msg").textContent = "Diagnosis accepted and saved in Recent scans.";
+  });
+  $("r-expert").addEventListener("click", function () {
+    $("r-fb-msg").textContent = "Please show this report to your local agricultural officer or Krishi Vigyan Kendra (KVK) for expert confirmation before treating.";
+  });
 
   /* ---------- camera + live scan ---------- */
   var cam = $("cam"), camBtn = $("cam-btn"), camBar = $("cam-bar"), liveBtn = $("live-btn"), snapBtn = $("snap-btn");
@@ -188,7 +205,7 @@
       var tx = document.createElement("div");
       var a = document.createElement("strong"); a.textContent = e.crop + ": " + e.disease;
       var c = document.createElement("small");
-      c.textContent = e.conf + "% · " + new Date(e.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      c.textContent = (e.accepted ? "accepted · " : "") + e.conf + "% · " + new Date(e.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
       var s = document.createElement("span"); s.className = "dot " + (e.healthy ? "ok" : "bad");
       tx.appendChild(a); tx.appendChild(c); d.appendChild(im); d.appendChild(tx); d.appendChild(s);
       box.appendChild(d);

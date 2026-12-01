@@ -5,6 +5,7 @@ The model lives in model/model.onnx + model/classes.json. To switch to the paper
 Multi-Scale RNN-Transformer model, export it to ONNX with the same input
 (1x3x224x224, normalised with mean/std 0.5) and 38 outputs, then replace the files.
 """
+import base64
 import io
 import json
 import os
@@ -76,6 +77,35 @@ def describe(label: str) -> dict:
     }
 
 
+def attention_map(x: np.ndarray, cls: int, base_prob: float) -> str:
+    """Occlusion sensitivity: grey out each 32x32 cell and see how much the predicted
+    class probability drops. Cells whose removal hurts most are what the model relied on."""
+    cell, n = 32, 7
+    drops = np.zeros((n, n), dtype=np.float32)
+    for gy in range(n):
+        batch = np.repeat(x, n, axis=0)
+        for gx in range(n):
+            batch[gx, :, gy * cell:(gy + 1) * cell, gx * cell:(gx + 1) * cell] = 0.0
+        logits = SESSION.run(None, {INPUT_NAME: batch})[0].astype(np.float64)
+        e = np.exp(logits - logits.max(axis=1, keepdims=True))
+        p = (e / e.sum(axis=1, keepdims=True))[:, cls]
+        drops[gy] = np.clip(base_prob - p, 0, None)
+    m = drops.max()
+    heat = drops / m if m > 1e-6 else drops
+    rgb = np.clip((x[0].transpose(1, 2, 0) * 0.5 + 0.5) * 255, 0, 255).astype(np.uint8)
+    base = Image.fromarray(rgb)
+    small = Image.fromarray((heat * 255).astype(np.uint8)).resize((224, 224), Image.BICUBIC)
+    a = np.asarray(small, dtype=np.float32) / 255.0
+    overlay = np.zeros((224, 224, 4), dtype=np.uint8)
+    overlay[..., 0] = np.clip(a * 2.2 * 255, 0, 255)
+    overlay[..., 1] = np.clip((a * 2.2 - 1) * 255, 0, 255)
+    overlay[..., 3] = (np.clip(a * 1.6, 0, 1) * 170).astype(np.uint8)
+    out = Image.alpha_composite(base.convert("RGBA"), Image.fromarray(overlay, "RGBA")).convert("RGB")
+    buf = io.BytesIO()
+    out.save(buf, "JPEG", quality=85)
+    return "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()
+
+
 @app.get("/")
 def index():
     return send_from_directory(app.static_folder, "index.html")
@@ -101,7 +131,11 @@ def predict():
     top = np.argsort(probs)[::-1][:3]
     best = describe(CLASSES[int(top[0])])
     conf = float(probs[top[0]])
+    attention = None
+    if request.form.get("explain") == "1":
+        attention = attention_map(x, int(top[0]), conf)
     return jsonify(
+        attention=attention,
         prediction=best,
         confidence=conf,
         low_confidence=conf < LOW_CONFIDENCE,
